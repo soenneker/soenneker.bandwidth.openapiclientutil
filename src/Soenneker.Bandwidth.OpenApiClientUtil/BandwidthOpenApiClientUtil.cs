@@ -21,13 +21,14 @@ public sealed class BandwidthOpenApiClientUtil : IBandwidthOpenApiClientUtil
 
     public BandwidthOpenApiClientUtil(IBandwidthOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<BandwidthOpenApiClient>(async token =>
+        _client = new AsyncSingleton<BandwidthOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IBandwidthOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Bandwidth:ApiKey");
-            string authHeaderName = configuration["Bandwidth:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Bandwidth:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Bandwidth:ApiKey");
+            string authHeaderName = config["Bandwidth:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Bandwidth:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
