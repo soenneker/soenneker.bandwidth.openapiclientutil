@@ -28,8 +28,8 @@ public sealed class BandwidthOpenApiClientUtil : IBandwidthOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Bandwidth:ApiKey");
             string authHeaderName = config["Bandwidth:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Bandwidth:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Bandwidth:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
 
